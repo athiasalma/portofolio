@@ -2,6 +2,16 @@ import { del } from "@vercel/blob";
 import { unlink } from "node:fs/promises";
 import path from "node:path";
 
+export function getBlobReadWriteToken(): string | undefined {
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    return process.env.BLOB_READ_WRITE_TOKEN;
+  }
+  const prefixedKey = Object.keys(process.env).find(
+    (key) => key.endsWith("_BLOB_READ_WRITE_TOKEN") && process.env[key]
+  );
+  return prefixedKey ? process.env[prefixedKey] : undefined;
+}
+
 export function isVercelBlobUrl(url?: string | null): boolean {
   if (!url) return false;
   try {
@@ -20,8 +30,9 @@ export async function deleteBlobIfManaged(url?: string | null): Promise<void> {
   if (!url) return;
 
   try {
-    if (isVercelBlobUrl(url) && process.env.BLOB_READ_WRITE_TOKEN) {
-      await del(url, { token: process.env.BLOB_READ_WRITE_TOKEN });
+    const token = getBlobReadWriteToken();
+    if (isVercelBlobUrl(url) && token) {
+      await del(url, { token });
       return;
     }
 

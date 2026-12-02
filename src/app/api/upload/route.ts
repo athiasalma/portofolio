@@ -3,7 +3,7 @@ import { put } from "@vercel/blob";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { getAdminSession } from "@/lib/auth";
-import { deleteBlobIfManaged } from "@/lib/blob";
+import { deleteBlobIfManaged, getBlobReadWriteToken } from "@/lib/blob";
 
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -81,11 +81,13 @@ export async function POST(request: Request) {
     let uploadedUrl = "";
     let storageProvider: "vercel-blob" | "local-dev" = "vercel-blob";
 
-    if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const blobToken = getBlobReadWriteToken();
+
+    if (blobToken) {
       const blob = await put(`portfolio/${folder}/${safeName}`, file, {
         access: "public",
         addRandomSuffix: true,
-        token: process.env.BLOB_READ_WRITE_TOKEN,
+        token: blobToken,
       });
       uploadedUrl = blob.url;
     } else if (process.env.NODE_ENV !== "production") {
