@@ -2,14 +2,20 @@ import { del } from "@vercel/blob";
 import { unlink } from "node:fs/promises";
 import path from "node:path";
 
+function cleanToken(raw?: string): string | undefined {
+  if (!raw) return undefined;
+  const cleaned = raw.trim().replace(/^["']+|["']+$/g, "").trim();
+  return cleaned.length > 0 ? cleaned : undefined;
+}
+
 export function getBlobReadWriteToken(): string | undefined {
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    return process.env.BLOB_READ_WRITE_TOKEN;
-  }
+  const direct = cleanToken(process.env.BLOB_READ_WRITE_TOKEN);
+  if (direct) return direct;
+
   const prefixedKey = Object.keys(process.env).find(
-    (key) => key.endsWith("_BLOB_READ_WRITE_TOKEN") && process.env[key]
+    (key) => key.endsWith("_BLOB_READ_WRITE_TOKEN") && cleanToken(process.env[key])
   );
-  return prefixedKey ? process.env[prefixedKey] : undefined;
+  return prefixedKey ? cleanToken(process.env[prefixedKey]) : undefined;
 }
 
 export function isVercelBlobUrl(url?: string | null): boolean {

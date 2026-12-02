@@ -84,9 +84,21 @@ export async function POST(request: Request) {
     const blobToken = getBlobReadWriteToken();
 
     if (blobToken) {
-      const blob = await put(`portfolio/${folder}/${safeName}`, file, {
+      if (!blobToken.startsWith("vercel_blob_rw_")) {
+        return NextResponse.json(
+          {
+            error:
+              "Format BLOB_READ_WRITE_TOKEN belum pas (harus diawali vercel_blob_rw_...). Cek ulang di Vercel Environment Variables ya!",
+          },
+          { status: 500 }
+        );
+      }
+
+      const fileBuffer = Buffer.from(await file.arrayBuffer());
+      const blob = await put(`portfolio/${folder}/${safeName}`, fileBuffer, {
         access: "public",
         addRandomSuffix: true,
+        contentType: file.type,
         token: blobToken,
       });
       uploadedUrl = blob.url;
@@ -122,8 +134,10 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("[api/upload] POST error:", error);
+    const detail =
+      error instanceof Error && error.message ? ` (${error.message})` : "";
     return NextResponse.json(
-      { error: "Gagal mengunggah file. Coba lagi sebentar ya!" },
+      { error: `Gagal mengunggah file${detail}` },
       { status: 500 }
     );
   }
