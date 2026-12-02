@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model SiteConfig {
+  id              String   @id @default("default")
+  fullName        String   @default("Athia Rahmadani, S.Tr.A.P.")
+  nickname        String   @default("Athia")
+  roleTitle       String   @default("Fresh Graduate Manajemen SDM Aparatur")
+  headline        String   @default("Bikin Tata Kelola SDM & Pelayanan Publik Jadi Lebih Rapi, Hangat, dan Berdampak.")
+  subheadline     String   @default("Halo! Aku lulusan Manajemen Sumber Daya Manusia Aparatur yang siap bantu urusan rekrutmen, analisis jabatan, administrasi kepegawaian, sampai inovasi pelayanan publik berbasis nilai BerAKHLAK.")
+  aboutTitle      String   @default("Kenalan Lebih Dekat Yuk!")
+  bio             String   @default("Buat aku, kerja di bidang SDM dan Administrasi Publik itu bukan cuma soal berkas dan regulasi—tapi gimana caranya manusia di dalam organisasi bisa berkembang bareng dan masyarakat dapet layanan terbaik. Selama kuliah dan magang, aku terbiasa menyusun analisis jabatan, mengelola data kepegawaian, merancang materi rekrutmen, hingga bikin inovasi digital biar kerjaan tim makin sat-set dan minim drama.")
+  location        String   @default("Jakarta & Bandung, Indonesia")
+  university      String   @default("Manajemen Sumber Daya Manusia Aparatur")
+  accentTheme     String   @default("soft-rose")
+  isOpenToWork    Boolean  @default(true)
+  openToWorkText  String   @default("Open to Work • HR, People Ops & Administrasi Publik")
+  profileImageUrl String?
+  cvUrl           String?
+  email           String   @default("halo.athia@gmail.com")
+  linkedinUrl     String?  @default("https://linkedin.com/in/athia-msdma")
+  instagramUrl    String?  @default("https://instagram.com/athia.hr")
+  whatsappNumber  String?  @default("6281234567890")
+  footerNote      String   @default("Dibuat dengan penuh cinta, kopi, dan sedikit revisi ✨")
+  updatedAt       DateTime @updatedAt
+}
+
+model Skill {
+  id          String   @id @default(cuid())
+  name        String
+  category    String   @default("HARD_SKILL") // HARD_SKILL | SOFT_SKILL
+  level       Int      @default(85)
+  description String?
+  icon        String?  @default("sparkles")
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Experience {
+  id           String   @id @default(cuid())
+  title        String
+  organization String
+  type         String   @default("INTERNSHIP") // INTERNSHIP | ORGANIZATION | COMMITTEE
+  location     String?
+  startDate    String
+  endDate      String
+  description  String
+  highlights   String[] @default([])
+  imageUrl     String?
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Project {
+  id           String   @id @default(cuid())
+  title        String
+  category     String   @default("Riset & Skripsi")
+  summary      String
+  description  String
+  role         String?
+  period       String?
+  tags         String[] @default([])
+  thumbnailUrl String?
+  externalUrl  String?
+  featured     Boolean  @default(false)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Certificate {
+  id            String   @id @default(cuid())
+  title         String
+  issuer        String
+  issuedDate    String
+  description   String?
+  imageUrl      String?
+  credentialUrl String?
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
